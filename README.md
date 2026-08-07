@@ -7,7 +7,7 @@
 ![Netlify](https://img.shields.io/badge/Deploy-Netlify-00C7B7?logo=netlify)
 ![Render](https://img.shields.io/badge/Deploy-Render-46E3B7)
 
-[🌐 Vai all’app live](https://TUO-LINK-FRONTEND.netlify.app)
+[🌐 Vai all’app live](https://octomind.netlify.app/)
 
 ![OctoMind Banner](OMfrontend/img/octomind.webp)
 
