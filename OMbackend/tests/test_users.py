@@ -65,6 +65,7 @@ def test_summary_complete(client, github):
     assert stats == {
         "total_repos": 3,
         "total_stars": 15,
+        "top_languages": [{"language": "Python", "repos": 3}],
         "counted_repos": 3,
         "partial": False,
     }
@@ -79,9 +80,26 @@ def test_summary_partial_over_page_limit(client, github):
     assert data["stats"] == {
         "total_repos": 620,
         "total_stars": 500,
+        "top_languages": [{"language": "Python", "repos": 500}],
         "counted_repos": 500,
         "partial": True,
     }
+
+
+def test_top_languages(client, github):
+    languages = ["Go", "CSS", "Go", None, "PHP", "Java", "HTML", "Shell", "CSS", "Go"]
+    github.repos = [make_repo(str(n), 1, lang) for n, lang in enumerate(languages)]
+    top = client.get("/users/octocat/summary").json()["stats"]["top_languages"]
+
+    assert len(top) == 5
+    assert top[:2] == [{"language": "Go", "repos": 3}, {"language": "CSS", "repos": 2}]
+
+
+def test_only_public_events_are_requested(client, github):
+    client.get("/users/octocat/summary")
+    event_calls = [url for url in github.calls if "/events" in url]
+
+    assert event_calls == ["https://api.github.com/users/octocat/events/public"]
 
 
 def test_rate_limit(client, github):

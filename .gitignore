@@ -29,7 +29,8 @@ node_modules/
 *.swp
 *.swo
 
-# Build e log
+# Build, deploy e log
+.netlify/
 dist/
 build/
 *.log

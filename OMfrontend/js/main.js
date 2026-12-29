@@ -38,7 +38,7 @@ async function search(username) {
 
     result.innerHTML = `
       <div class="row g-4">
-        <div class="col-lg-3">${renderUserCard(data.user)}</div>
+        <div class="col-lg-3">${renderUserCard(data.user, data.stats)}</div>
         <div class="col-lg-9">
           ${renderRepoList(data.repos, data.stats)}
           ${renderEventsList(data.events)}

@@ -1,13 +1,13 @@
 import { escapeHtml, formatNumber, safeUrl } from "../utils/html.js";
 
-function renderCount(value, label, color) {
+function renderCount(value, label, color, prefix = "") {
   return `
-    <div class="fw-bold text-light fs-5">${formatNumber(value)}</div>
+    <div class="fw-bold text-light fs-5">${prefix}${formatNumber(value)}</div>
     <div class="small mb-2 ${color}">${label}</div>
   `;
 }
 
-export function renderUserCard(user) {
+export function renderUserCard(user, stats) {
   const login = escapeHtml(user.login);
   const avatar = safeUrl(user.avatar_url);
   const profile = safeUrl(user.profile_url);
@@ -30,8 +30,9 @@ export function renderUserCard(user) {
 
         <div class="mb-4">
           ${renderCount(user.public_repos, "Repository", "om-orange")}
-          ${renderCount(user.followers, "Follower", "om-violet")}
-          ${renderCount(user.following, "Seguiti", "om-orange")}
+          ${renderCount(stats.total_stars, "Stelle totali", "om-violet", stats.partial ? "almeno " : "")}
+          ${renderCount(user.followers, "Follower", "om-orange")}
+          ${renderCount(user.following, "Seguiti", "om-violet")}
         </div>
 
         ${

@@ -21,13 +21,13 @@ USER = {
 }
 
 
-def make_repo(name: str, stars: int) -> dict:
+def make_repo(name: str, stars: int, language: str | None = "Python") -> dict:
     return {
         "name": name,
         "full_name": f"octocat/{name}",
         "description": None,
         "stargazers_count": stars,
-        "language": "Python",
+        "language": language,
         "fork": False,
         "html_url": f"https://github.com/octocat/{name}",
     }
@@ -54,7 +54,7 @@ class FakeGitHub:
             return httpx.Response(
                 200, json=self.repos[start : start + params["per_page"]]
             )
-        if url.endswith("/events"):
+        if url.endswith("/events/public"):
             return httpx.Response(200, json=[])
         return httpx.Response(200, json=self.user)
 

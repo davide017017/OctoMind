@@ -4,7 +4,7 @@ from app.services.github.exceptions import GitHubEventsNotFound
 
 def get_github_events(username: str) -> list[dict]:
     events = github_get(
-        f"/users/{username}/events",
+        f"/users/{username}/events/public",
         GitHubEventsNotFound,
         params={"per_page": 10},
     )

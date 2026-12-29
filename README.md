@@ -18,10 +18,10 @@ Demo: https://octomind.netlify.app/ (dopo un periodo di inattività il server pu
 | GET | `/health` | Stato del servizio |
 | GET | `/users/{username}` | Dati dell'utente |
 | GET | `/users/{username}/repos` | Fino a 100 repository, ordinate per stelle |
-| GET | `/users/{username}/summary` | Utente, repository, eventi e statistiche |
+| GET | `/users/{username}/summary` | Utente, repository, eventi pubblici e statistiche (stelle totali, linguaggi principali) |
 
 - Gli endpoint `/users` accettano 30 richieste al minuto per client.
-- Le stelle sono contate al massimo su 500 repository, le più aggiornate. Se il totale è incompleto, in `/summary` il campo `stats.partial` vale `true`.
+- Stelle e linguaggi sono contati al massimo su 500 repository, le più aggiornate. Se il totale è incompleto, in `/summary` il campo `stats.partial` vale `true`.
 - Gli errori hanno la forma `{"error": {"code": "...", "message": "..."}}`.
 
 ## Avvio in locale

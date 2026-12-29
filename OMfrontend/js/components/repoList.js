@@ -61,18 +61,37 @@ function renderRepo(repo) {
   `;
 }
 
-function renderTotals(repos, stats) {
-  const total = formatNumber(stats.total_repos);
-  const stars = formatNumber(stats.total_stars);
-  const parts = [
-    stats.partial
-      ? `${total} repository, almeno ${stars} stelle (contate su ${formatNumber(stats.counted_repos)} repository)`
-      : `${total} repository, ${stars} stelle in totale`,
-  ];
-  if (repos.length < stats.total_repos) {
-    parts.push(`qui le prime ${formatNumber(repos.length)}`);
+function renderTopLanguages(languages = []) {
+  if (languages.length === 0) return "";
+
+  const items = languages
+    .map(
+      ({ language, repos }) => `
+        <li class="d-flex align-items-center gap-1">
+          ${renderLanguage(language)}
+          <span class="small om-text">${formatNumber(repos)}</span>
+        </li>
+      `,
+    )
+    .join("");
+
+  return `
+    <h3 class="small om-text mb-2">Linguaggi principali, per numero di repository</h3>
+    <ul class="list-unstyled d-flex flex-wrap gap-3 mb-4">${items}</ul>
+  `;
+}
+
+function renderNotes(repos, stats) {
+  const notes = [];
+  if (stats.partial) {
+    notes.push(
+      `Stelle e linguaggi contati sulle ${formatNumber(stats.counted_repos)} repository aggiornate più di recente.`,
+    );
   }
-  return `${parts.join("; ")}.`;
+  if (repos.length < stats.total_repos) {
+    notes.push(`Qui sotto le ${formatNumber(repos.length)} con più stelle.`);
+  }
+  return notes.length ? `<p class="small om-text">${notes.join(" ")}</p>` : "";
 }
 
 export function renderRepoList(repos, stats) {
@@ -83,8 +102,9 @@ export function renderRepoList(repos, stats) {
   return `
     <section class="card om-card shadow-lg mb-4">
       <div class="card-body">
-        <h2 class="h5 text-light">Repository</h2>
-        <p class="small om-text mb-4">${renderTotals(repos, stats)}</p>
+        <h2 class="h5 text-light mb-3">Repository</h2>
+        ${renderTopLanguages(stats.top_languages)}
+        ${renderNotes(repos, stats)}
         <div class="row g-4">${repos.map(renderRepo).join("")}</div>
       </div>
     </section>
