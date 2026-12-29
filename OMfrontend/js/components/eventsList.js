@@ -38,13 +38,11 @@ export function renderEventsList(events) {
   if (events.length === 0) return "";
 
   return `
-    <section class="card om-card shadow-lg">
-      <div class="card-body">
-        <h2 class="h6 mb-3 text-light">Attività recente</h2>
-        <ul class="list-unstyled mb-0">
-          ${events.slice(0, 5).map(renderEvent).join("")}
-        </ul>
-      </div>
+    <section class="om-panel">
+      <h2 class="h5 mb-3">Attività recente</h2>
+      <ul class="list-unstyled mb-0">
+        ${events.slice(0, 5).map(renderEvent).join("")}
+      </ul>
     </section>
   `;
 }

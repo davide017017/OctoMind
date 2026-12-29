@@ -1,9 +1,11 @@
 import { escapeHtml, formatNumber, safeUrl } from "../utils/html.js";
 
-function renderCount(value, label, color, prefix = "") {
+function renderCount(value, label, prefix = "") {
   return `
-    <div class="fw-bold text-light fs-5">${prefix}${formatNumber(value)}</div>
-    <div class="small mb-2 ${color}">${label}</div>
+    <li>
+      <strong class="om-count">${prefix}${formatNumber(value)}</strong>
+      <span class="small om-text">${label}</span>
+    </li>
   `;
 }
 
@@ -13,35 +15,37 @@ export function renderUserCard(user, stats) {
   const profile = safeUrl(user.profile_url);
 
   return `
-    <section class="card om-card shadow-lg">
-      <div class="card-body text-center p-4">
+    <section class="om-panel om-profile">
+      <div class="om-identity">
         ${
           avatar &&
           `<img
             src="${avatar}"
             alt="Avatar di ${login}"
-            class="om-avatar rounded-circle mb-4 shadow"
-            width="160"
-            height="160"
+            class="om-avatar"
+            width="96"
+            height="96"
           />`
         }
-        <h2 class="h4 text-light mb-1">${escapeHtml(user.name || user.login)}</h2>
-        <p class="om-violet mb-4">@${login}</p>
-
-        <div class="mb-4">
-          ${renderCount(user.public_repos, "Repository", "om-orange")}
-          ${renderCount(stats.total_stars, "Stelle totali", "om-violet", stats.partial ? "almeno " : "")}
-          ${renderCount(user.followers, "Follower", "om-orange")}
-          ${renderCount(user.following, "Seguiti", "om-violet")}
+        <div>
+          <h2 class="h4 mb-1">${escapeHtml(user.name || user.login)}</h2>
+          <p class="om-violet mb-0">@${login}</p>
         </div>
-
-        ${
-          profile &&
-          `<a href="${profile}" target="_blank" rel="noopener" class="btn btn-accent w-100">
-            Vedi su GitHub
-          </a>`
-        }
       </div>
+
+      <ul class="om-counts list-unstyled mb-0">
+        ${renderCount(user.public_repos, "Repository")}
+        ${renderCount(stats.total_stars, "Stelle totali", stats.partial ? "<small>almeno</small> " : "")}
+        ${renderCount(user.followers, "Follower")}
+        ${renderCount(user.following, "Seguiti")}
+      </ul>
+
+      ${
+        profile &&
+        `<a href="${profile}" target="_blank" rel="noopener" class="btn btn-accent">
+          Vedi su GitHub
+        </a>`
+      }
     </section>
   `;
 }

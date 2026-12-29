@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,7 +8,7 @@
       name="description"
       content="Cerca un utente GitHub e guarda profilo, repository più apprezzate e attività recente."
     />
-    <meta name="theme-color" content="#12121e" />
+    <meta name="theme-color" content="#140a2e" />
     <link rel="canonical" href="https://octomind.netlify.app/" />
 
     <meta property="og:type" content="website" />
@@ -26,7 +26,7 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="OctoMind" />
+    <meta property="og:image:alt" content="Logo OctoMind accanto a tentacoli viola avvolti a una G" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
@@ -39,15 +39,54 @@
     <link href="css/style.css" rel="stylesheet" />
   </head>
 
-  <body class="bg-dark text-light">
-    <header class="om-header sticky-top shadow-sm">
-      <div
-        class="container py-3 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3"
-      >
-        <h1 class="h4 m-0 fw-bold">
-          <span aria-hidden="true">🐙</span>
-          <span class="om-orange">Octo</span><span class="om-violet">Mind</span>
+  <body class="is-home">
+    <div class="om-background" aria-hidden="true">
+      <span style="--x: 3%; --size: 22px; --time: 19s; --delay: -4s; --rest: 12"></span>
+      <span style="--x: 8%; --size: 10px; --time: 24s; --delay: -17s; --rest: 64"></span>
+      <span style="--x: 12%; --size: 34px; --time: 28s; --delay: -9s; --rest: 38"></span>
+      <span style="--x: 17%; --size: 14px; --time: 16s; --delay: -12s; --rest: 86"></span>
+      <span style="--x: 21%; --size: 26px; --time: 22s; --delay: -2s; --rest: 24"></span>
+      <span style="--x: 26%; --size: 8px; --time: 18s; --delay: -15s; --rest: 52"></span>
+      <span style="--x: 30%; --size: 40px; --time: 30s; --delay: -21s; --rest: 76"></span>
+      <span style="--x: 35%; --size: 18px; --time: 21s; --delay: -6s; --rest: 8"></span>
+      <span style="--x: 39%; --size: 12px; --time: 15s; --delay: -10s; --rest: 44"></span>
+      <span style="--x: 44%; --size: 30px; --time: 26s; --delay: -19s; --rest: 92"></span>
+      <span style="--x: 48%; --size: 16px; --time: 20s; --delay: -1s; --rest: 30"></span>
+      <span style="--x: 52%; --size: 24px; --time: 23s; --delay: -13s; --rest: 68"></span>
+      <span style="--x: 57%; --size: 9px; --time: 17s; --delay: -8s; --rest: 18"></span>
+      <span style="--x: 61%; --size: 36px; --time: 29s; --delay: -25s; --rest: 54"></span>
+      <span style="--x: 66%; --size: 14px; --time: 14s; --delay: -5s; --rest: 82"></span>
+      <span style="--x: 70%; --size: 28px; --time: 25s; --delay: -16s; --rest: 6"></span>
+      <span style="--x: 75%; --size: 11px; --time: 19s; --delay: -11s; --rest: 40"></span>
+      <span style="--x: 79%; --size: 38px; --time: 27s; --delay: -3s; --rest: 72"></span>
+      <span style="--x: 84%; --size: 20px; --time: 22s; --delay: -18s; --rest: 26"></span>
+      <span style="--x: 88%; --size: 13px; --time: 16s; --delay: -7s; --rest: 58"></span>
+      <span style="--x: 92%; --size: 32px; --time: 30s; --delay: -14s; --rest: 90"></span>
+      <span style="--x: 96%; --size: 17px; --time: 20s; --delay: -10s; --rest: 34"></span>
+    </div>
+
+    <header class="om-top">
+      <div class="container om-top-inner">
+        <h1 class="om-brand">
+          <img src="img/favicon.svg" alt="" width="36" height="36" />
+          <span><span class="om-orange">Octo</span><span class="om-violet">Mind</span></span>
         </h1>
+
+        <img
+          src="img/octomind.webp"
+          alt=""
+          class="om-art om-home-only"
+          width="800"
+          height="1200"
+        />
+
+        <div class="om-intro om-home-only">
+          <h2 class="om-title">Esplora un profilo GitHub</h2>
+          <p class="om-text mb-0">
+            Cerca un utente per vedere profilo, repository ordinate per stelle e
+            attività recente.
+          </p>
+        </div>
 
         <form id="searchForm" class="om-search" role="search" novalidate>
           <label for="username" class="visually-hidden">Nome utente GitHub</label>
@@ -63,21 +102,10 @@
             <button type="submit" class="btn btn-accent">Cerca</button>
           </div>
         </form>
-      </div>
-    </header>
 
-    <main class="container py-5">
-      <div id="status" role="status" aria-live="polite"></div>
-
-      <div id="result">
-        <section class="text-center py-5">
-          <h2 class="h4 mb-3">Esplora un profilo GitHub</h2>
-          <p class="om-text mb-4">
-            Cerca un utente per vedere profilo, repository ordinate per stelle e
-            attività recente.
-          </p>
+        <div id="examples" class="om-examples om-home-only">
           <p class="small om-text mb-2">Oppure prova con:</p>
-          <div class="d-flex flex-wrap justify-content-center gap-2">
+          <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-example" data-username="davide017017">
               davide017017
             </button>
@@ -88,8 +116,13 @@
               octocat
             </button>
           </div>
-        </section>
+        </div>
       </div>
+    </header>
+
+    <main class="container">
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="result"></div>
     </main>
 
     <script type="module" src="js/main.js"></script>
