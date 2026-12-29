@@ -1,0 +1,95 @@
+:root {
+  --om-orange: #ff9f43;
+  --om-violet: #a29bfe;
+  --om-card: #1e1e2f;
+  --om-tile: #26263a;
+  --om-border: #2c2c3e;
+  --om-text: #cfcfe6;
+}
+
+.om-header {
+  background: rgba(18, 18, 30, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--om-border);
+}
+
+.om-search {
+  width: 100%;
+  max-width: 420px;
+}
+
+.om-search .form-control {
+  background: #34344c;
+  border-color: #34344c;
+  color: #fff;
+}
+
+.om-search .form-control::placeholder {
+  color: var(--om-text);
+  opacity: 1;
+}
+
+.om-orange {
+  color: var(--om-orange);
+}
+
+.om-violet {
+  color: var(--om-violet);
+}
+
+.om-text {
+  color: var(--om-text);
+}
+
+.om-card {
+  background: var(--om-card);
+  border: 0;
+  border-radius: 16px;
+}
+
+.om-tile {
+  background: var(--om-tile);
+  border: 1px solid var(--om-border);
+  overflow-wrap: anywhere;
+}
+
+.om-avatar {
+  border: 4px solid var(--om-orange);
+}
+
+.om-description {
+  line-height: 1.4;
+  min-height: 60px;
+}
+
+.om-event {
+  border-bottom: 1px solid var(--om-border);
+  overflow-wrap: anywhere;
+}
+
+.om-event:last-child {
+  border-bottom: 0;
+}
+
+.btn-accent {
+  --bs-btn-bg: var(--om-orange);
+  --bs-btn-color: var(--om-card);
+  --bs-btn-hover-bg: #ffb56b;
+  --bs-btn-hover-color: var(--om-card);
+  --bs-btn-active-bg: #ffb56b;
+  --bs-btn-active-color: var(--om-card);
+  font-weight: 600;
+}
+
+.btn-example {
+  --bs-btn-color: var(--om-violet);
+  --bs-btn-border-color: var(--om-violet);
+  --bs-btn-hover-bg: var(--om-violet);
+  --bs-btn-hover-color: var(--om-card);
+}
+
+.btn:focus-visible,
+.form-control:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
