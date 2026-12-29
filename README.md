@@ -1,74 +1,63 @@
-# 🐙 OctoMind
+# OctoMind
 
-![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
-![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript)
-![HTML5](https://img.shields.io/badge/HTML5-Markup-orange?logo=html5)
-![Netlify](https://img.shields.io/badge/Deploy-Netlify-00C7B7?logo=netlify)
-![Render](https://img.shields.io/badge/Deploy-Render-46E3B7)
+Applicazione web per esplorare i profili GitHub: dati dell'utente, repository ordinate per stelle e attività recente. Un backend FastAPI interroga le API pubbliche di GitHub, un frontend statico mostra i risultati.
 
-[🌐 Vai all’app live](https://octomind.netlify.app/)
+Demo: https://octomind.netlify.app/ (dopo un periodo di inattività il server può impiegare fino a un minuto per avviarsi)
 
-![OctoMind Banner](OMfrontend/img/octomind.webp)
+<img src="OMfrontend/img/octomind.webp" alt="Illustrazione di OctoMind" width="280">
 
----
+## Stack
 
-**OctoMind** è un mini progetto full-stack pensato per studiare come una API Python  
-comunica con un frontend leggero.
+- Backend (`OMbackend`): Python 3.12, FastAPI, HTTPX, SlowAPI; deploy su Render
+- Frontend (`OMfrontend`): HTML, CSS, JavaScript a moduli, Bootstrap 5.3; deploy su Netlify
 
-L’applicazione consuma le GitHub Public API ed espone endpoint REST puliti che aggregano dati utente e repository.
+## Endpoint
 
----
+| Metodo | Percorso | Risposta |
+| --- | --- | --- |
+| GET | `/health` | Stato del servizio |
+| GET | `/users/{username}` | Dati dell'utente |
+| GET | `/users/{username}/repos` | Fino a 100 repository, ordinate per stelle |
+| GET | `/users/{username}/summary` | Utente, repository, eventi e statistiche |
 
-## 📦 Struttura del progetto
+- Gli endpoint `/users` accettano 30 richieste al minuto per client.
+- Le stelle sono contate al massimo su 500 repository, le più aggiornate. Se il totale è incompleto, in `/summary` il campo `stats.partial` vale `true`.
+- Gli errori hanno la forma `{"error": {"code": "...", "message": "..."}}`.
 
-OctoMind/  
-├── OMbackend/ # Backend FastAPI (Python)  
-└── OMfrontend/ # Frontend statico (HTML + JS)
+## Avvio in locale
 
----
+Backend, su http://127.0.0.1:8000:
 
-## 🎯 Obiettivi
+```bash
+cd OMbackend
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
 
-- Progettare una REST API chiara e strutturata
-- Separare responsabilità tra backend e frontend
-- Incapsulare in modo sicuro API esterne (GitHub)
-- Praticare deploy e gestione delle variabili ambiente
+Frontend, in un secondo terminale, su http://127.0.0.1:5500:
 
----
+```bash
+python -m http.server 5500 --directory OMfrontend
+```
 
-## 🔌 Panoramica API
+## Variabili d'ambiente
 
-GET /health  
-GET /users/{username}  
-GET /users/{username}/repos  
-GET /users/{username}/summary
+| Nome | Uso |
+| --- | --- |
+| `GITHUB_TOKEN` | Token GitHub, facoltativo: senza, GitHub consente 60 richieste all'ora |
+| `ALLOWED_ORIGINS` | Origini ammesse dal CORS, separate da virgola; se manca, vale solo la demo |
 
-L’endpoint `/summary` aggrega informazioni utente e statistiche sui repository.
+## Test
 
----
+```bash
+cd OMbackend
+pip install -r requirements-dev.txt
+pytest
+```
 
-## 🚧 Scope & Limitazioni
+## Licenza
 
-- Nessuna autenticazione
-- Nessun database
-- Nessun OAuth
-- Solo dati pubblici in modalità read-only
-
----
-
-## 🌍 Deploy
-
-- Backend → Render
-- Frontend → Netlify
-
----
-
-## 👨‍💻 Finalità del progetto
-
-OctoMind nasce come esercizio pratico per approfondire:
-
-- API design
-- Separazione backend/frontend
-- Integrazione HTTP reale
-- Workflow di deploy su cloud
+[MIT](LICENSE)
