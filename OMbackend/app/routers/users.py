@@ -1,39 +1,48 @@
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Path, Request
 
 from app.core.limiter import limiter
-
-from app.services.github import get_github_user, get_github_repos, get_github_events
+from app.services.github import (
+    MAX_FETCHED_REPOS,
+    MAX_LISTED_REPOS,
+    fetch_repos,
+    get_github_events,
+    get_github_user,
+)
 
 router = APIRouter()
+
+Username = Annotated[str, Path(pattern=r"^[A-Za-z0-9-]{1,39}$")]
 
 
 @router.get("/users/{username}")
 @limiter.limit("30/minute")
-def get_user(request: Request, username: str):
+def get_user(request: Request, username: Username):
     return get_github_user(username)
 
 
 @router.get("/users/{username}/repos")
 @limiter.limit("30/minute")
-def get_user_repos(request: Request, username: str):
-    return get_github_repos(username)
+def get_user_repos(request: Request, username: Username):
+    return fetch_repos(username)[:MAX_LISTED_REPOS]
 
 
 @router.get("/users/{username}/summary")
 @limiter.limit("30/minute")
-def get_user_summary(request: Request, username: str):
+def get_user_summary(request: Request, username: Username):
     user = get_github_user(username)
-    repos = get_github_repos(username)
+    repos = fetch_repos(username)
     events = get_github_events(username)
-
-    total_stars = sum(r["stars"] for r in repos)
 
     return {
         "user": user,
-        "repos": repos,
+        "repos": repos[:MAX_LISTED_REPOS],
         "events": events,
         "stats": {
-            "total_repos": len(repos),
-            "total_stars": total_stars,
+            "total_repos": user["public_repos"],
+            "total_stars": sum(r["stars"] for r in repos),
+            "counted_repos": len(repos),
+            "partial": MAX_FETCHED_REPOS <= len(repos) < user["public_repos"],
         },
     }

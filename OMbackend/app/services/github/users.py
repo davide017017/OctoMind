@@ -3,14 +3,7 @@ from app.services.github.exceptions import GitHubUserNotFound
 
 
 def get_github_user(username: str) -> dict:
-    response = github_get(f"/users/{username}")
-
-    if response.status_code == 404:
-        raise GitHubUserNotFound()
-
-    response.raise_for_status()  # gestisce 401, 403, 500 ecc.
-
-    data = response.json()
+    data = github_get(f"/users/{username}", GitHubUserNotFound)
 
     return {
         "login": data["login"],

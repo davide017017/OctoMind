@@ -1,109 +1,66 @@
-# FastAPI:
-# framework principale per definire l'app, le route e il ciclo HTTP
-from fastapi import FastAPI
+import logging
 
-# Request:
-# rappresenta la richiesta HTTP in ingresso
-# (usata negli exception handler)
-from fastapi import Request
-
-# CORSMiddleware:
-# abilita richieste cross-origin dal frontend (browser → API)
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-
-# JSONResponse:
-# permette di costruire risposte HTTP JSON personalizzate (status + body)
 from fastapi.responses import JSONResponse
-
-from fastapi.responses import PlainTextResponse
-from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
-from slowapi import _rate_limit_exceeded_handler
 
+from app.core.config import ALLOWED_ORIGINS
 from app.core.limiter import limiter
-
-# Router dell'app:
-# health (ping) e users (endpoint GitHub)
 from app.routers import health, users
+from app.services.github.exceptions import GitHubError
 
-# Eccezioni di dominio GitHub sollevate dai service
-# e intercettate globalmente
-from app.services.github.exceptions import (
-    GitHubUserNotFound,
-    GitHubReposNotFound,
-)
+logger = logging.getLogger(__name__)
 
-
-# --------------------------------------------------
-# App initialization
-# --------------------------------------------------
 app = FastAPI(
     title="OctoMind API",
     description="Backend API for GitHub insights",
     version="0.1.0",
 )
-
-# --------------------------------------------------
-# Rate limiter
-# --------------------------------------------------
 app.state.limiter = limiter
-app.add_middleware(SlowAPIMiddleware)
 
 
-# --------------------------------------------------
-# CORS configuration
-# (frontend will live on a different domain)
-# --------------------------------------------------
+def error_response(status_code: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": {"code": code, "message": message}},
+    )
+
+
+# Registrato prima di CORSMiddleware, che resta il più esterno:
+# così anche gli errori imprevisti hanno gli header CORS.
+@app.middleware("http")
+async def unexpected_error_middleware(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:
+        logger.exception("Unexpected error")
+        return error_response(500, "INTERNAL_ERROR", "Internal error")
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://octomind.netlify.app",
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "http://127.0.0.1:5501",
-        "http://localhost:5501",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET"],
 )
 
 
-# --------------------------------------------------
-# Exception handlers
-# --------------------------------------------------
-@app.exception_handler(GitHubUserNotFound)
-async def github_user_not_found_handler(request: Request, exc: GitHubUserNotFound):
-    return JSONResponse(
-        status_code=404,
-        content={
-            "error": {
-                "code": "GITHUB_USER_NOT_FOUND",
-                "message": "GitHub user not found",
-            }
-        },
-    )
+@app.exception_handler(GitHubError)
+async def github_error_handler(request: Request, exc: GitHubError):
+    return error_response(exc.status_code, exc.code, exc.message)
 
 
-@app.exception_handler(GitHubReposNotFound)
-async def github_repos_not_found_handler(request: Request, exc: GitHubReposNotFound):
-    return JSONResponse(
-        status_code=404,
-        content={
-            "error": {
-                "code": "GITHUB_REPOS_NOT_FOUND",
-                "message": "GitHub repositories not found",
-            }
-        },
-    )
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    return error_response(422, "INVALID_USERNAME", "Invalid GitHub username")
 
 
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return error_response(429, "TOO_MANY_REQUESTS", "Too many requests")
 
-# --------------------------------------------------
-# Health check
-# --------------------------------------------------
+
 app.include_router(health.router)
-# --------------------------------------------------
-
 app.include_router(users.router)

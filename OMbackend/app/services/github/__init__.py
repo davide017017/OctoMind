@@ -1,12 +1,11 @@
-from app.services.github.users import get_github_user, GitHubUserNotFound
-from app.services.github.repos import get_github_repos, GitHubReposNotFound
-from app.services.github.events import get_github_events, GitHubEventsNotFound
+from app.services.github.events import get_github_events
+from app.services.github.repos import MAX_FETCHED_REPOS, MAX_LISTED_REPOS, fetch_repos
+from app.services.github.users import get_github_user
 
 __all__ = [
-    "get_github_user",
-    "get_github_repos",
+    "MAX_FETCHED_REPOS",
+    "MAX_LISTED_REPOS",
+    "fetch_repos",
     "get_github_events",
-    "GitHubUserNotFound",
-    "GitHubReposNotFound",
-    "GitHubEventsNotFound",
+    "get_github_user",
 ]

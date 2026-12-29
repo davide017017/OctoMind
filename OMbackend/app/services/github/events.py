@@ -3,17 +3,11 @@ from app.services.github.exceptions import GitHubEventsNotFound
 
 
 def get_github_events(username: str) -> list[dict]:
-    response = github_get(
+    events = github_get(
         f"/users/{username}/events",
+        GitHubEventsNotFound,
         params={"per_page": 10},
     )
-
-    if response.status_code == 404:
-        raise GitHubEventsNotFound()
-
-    response.raise_for_status()
-
-    events = response.json()
 
     return [
         {

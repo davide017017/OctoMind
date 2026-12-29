@@ -1,23 +1,27 @@
 from app.services.github._client import github_get
 from app.services.github.exceptions import GitHubReposNotFound
 
+PER_PAGE = 100
+MAX_PAGES = 5
+MAX_FETCHED_REPOS = PER_PAGE * MAX_PAGES
+MAX_LISTED_REPOS = 100
 
-def get_github_repos(username: str) -> list[dict]:
-    response = github_get(
-        f"/users/{username}/repos",
-        params={
-            "per_page": 100,
-            "sort": "stars",
-            "direction": "desc",
-        },
-    )
 
-    if response.status_code == 404:
-        raise GitHubReposNotFound()
+def fetch_repos(username: str) -> list[dict]:
+    """Repo ordinate per stelle, fino a MAX_FETCHED_REPOS."""
+    raw = []
+    for page in range(1, MAX_PAGES + 1):
+        items = github_get(
+            f"/users/{username}/repos",
+            GitHubReposNotFound,
+            params={"per_page": PER_PAGE, "page": page, "sort": "pushed"},
+        )
+        raw.extend(items)
+        if len(items) < PER_PAGE:
+            break
 
-    response.raise_for_status()
-
-    repos = response.json()
+    # GitHub non offre l'ordinamento per stelle su questo endpoint.
+    raw.sort(key=lambda repo: repo["stargazers_count"], reverse=True)
 
     return [
         {
@@ -29,5 +33,5 @@ def get_github_repos(username: str) -> list[dict]:
             "fork": repo["fork"],
             "repo_url": repo["html_url"],
         }
-        for repo in repos
+        for repo in raw
     ]
